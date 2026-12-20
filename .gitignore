@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.local/
+test-results/
+*.log
+*.enc
+*service-account*.json
+*credentials*.json

@@ -1,0 +1,10 @@
+.env*
+.git
+.local
+node_modules
+dist
+frontend/dist
+test-results
+*.enc
+*service-account*.json
+*credentials*.json

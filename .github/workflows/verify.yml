@@ -1,0 +1,48 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 4s --health-retries 15
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: postgres
+      DOCTOR_EMAIL: synthetic@example.test
+      PORT: 4080
+      RUN_DB: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm audit --audit-level=high && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export NODE_ENV=development DOCTOR_PASSWORD=$(openssl rand -hex 24)
+          node dist/admin.js migrate
+          node dist/admin.js create
+          node dist/admin.js seed
+          npm start &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -f http://127.0.0.1:4080/health
+          npm test
+          npm run e2e
+      - run: docker build -t ayushma:verified .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-build
+          path: |
+            frontend/dist
+            dist
+            backend/*.sql
+            package*.json

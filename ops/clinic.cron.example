@@ -1,0 +1,6 @@
+# Example only. Use dedicated worker accounts and inject their secrets separately.
+# Host clock is UTC. Use only the line for the job this account runs.
+# Refresh the three Sheets tabs every hour.
+5 * * * * cd /srv/ayushma && /usr/bin/env node dist/sync.js
+# Backup daily at 01:15 UTC. For Drive sync, run where Drive for desktop is mounted.
+15 1 * * * cd /srv/ayushma && ./ops/schedule.sh

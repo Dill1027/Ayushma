@@ -1,0 +1,5 @@
+.local
+dist
+frontend/dist
+node_modules
+test-results
